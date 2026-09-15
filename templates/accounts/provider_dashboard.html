@@ -1,45 +1,68 @@
 {% extends 'base.html' %}
 {% block title %}Provider Dashboard - Urban Services{% endblock %}
+
 {% block content %}
+<!-- Header -->
 <div class="row align-items-center mb-4">
     <div class="col">
-        <h2 class="fw-bold">Provider Dashboard</h2>
-        <p class="text-muted">Manage your jobs and profile.</p>
+        <h2 class="fw-bold mb-0">Provider Dashboard</h2>
+        <p class="text-muted mb-0">Manage your jobs, assignments, and profile.</p>
     </div>
     <div class="col-auto">
-        <div class="alert {% if user.provider_profile.is_verified %}alert-success{% else %}alert-warning{% endif %} py-2 px-3 mb-0 rounded-pill">
-            <strong>Status:</strong> {% if user.provider_profile.is_verified %}Verified <i class="fas fa-check-circle ms-1"></i>{% else %}Pending Verification{% endif %}
-        </div>
+        {% if user.provider_profile.is_verified %}
+            <div class="px-3 py-2 rounded-pill fw-semibold small text-success" style="background:#e6f9f0;">
+                <i class="fas fa-check-circle me-1"></i>Verified Pro
+            </div>
+        {% else %}
+            <div class="px-3 py-2 rounded-pill fw-semibold small text-warning" style="background:#fff8e1;">
+                <i class="fas fa-clock me-1"></i>Pending Verification
+            </div>
+        {% endif %}
     </div>
 </div>
 
-<!-- Available Jobs (New) -->
+<!-- ── New Job Requests ─────────────────────────────────── -->
 <div class="card shadow-sm mb-4 border-0">
-    <div class="card-header bg-white py-3 border-bottom-0">
-        <h4 class="mb-0 fw-bold text-success"><i class="fas fa-bell me-2"></i>New Job Requests</h4>
+    <div class="card-header d-flex justify-content-between align-items-center py-3">
+        <h5 class="mb-0 fw-bold"><i class="fas fa-bell text-success me-2"></i>New Job Requests</h5>
+        {% if available_bookings %}
+            <span class="badge rounded-pill bg-success">{{ available_bookings|length }} New</span>
+        {% endif %}
     </div>
     <div class="card-body p-0">
         {% if available_bookings %}
             <div class="table-responsive">
                 <table class="table table-hover align-middle mb-0">
-                    <thead class="bg-light">
+                    <thead>
                         <tr>
                             <th class="ps-4">Service</th>
                             <th>Customer</th>
                             <th>Location</th>
-                            <th>Date/Time</th>
+                            <th>Date & Time</th>
                             <th class="pe-4 text-end">Action</th>
                         </tr>
                     </thead>
                     <tbody>
                         {% for job in available_bookings %}
                             <tr>
-                                <td class="ps-4 fw-bold">{{ job.service.name }}</td>
-                                <td>{{ job.customer.username }}</td>
-                                <td>{{ job.address }}</td>
-                                <td>{{ job.date }} {{ job.time }}</td>
+                                <td class="ps-4">
+                                    <span class="fw-bold">{{ job.service.name }}</span>
+                                    <div class="text-muted small" style="font-size:.78rem">₹{{ job.service.price }}</div>
+                                </td>
+                                <td>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <div class="avatar-initials" style="width:32px;height:32px;font-size:.8rem;border-radius:8px;">
+                                            {{ job.customer.username|slice:":1"|upper }}
+                                        </div>
+                                        <span class="fw-semibold small">{{ job.customer.username }}</span>
+                                    </div>
+                                </td>
+                                <td class="text-muted small">{{ job.address|truncatechars:30 }}</td>
+                                <td class="small">{{ job.date }}<br><span class="text-muted">{{ job.time }}</span></td>
                                 <td class="pe-4 text-end">
-                                    <a href="{% url 'accept_booking' job.id %}" class="btn btn-sm btn-success rounded-pill px-3">Accept</a>
+                                    <a href="{% url 'accept_booking' job.id %}" class="btn btn-sm btn-success rounded-pill px-3 fw-semibold">
+                                        <i class="fas fa-check me-1"></i>Accept
+                                    </a>
                                 </td>
                             </tr>
                         {% endfor %}
@@ -48,106 +71,117 @@
             </div>
         {% else %}
             <div class="p-4 text-center text-muted">
-                <p class="mb-0">No new jobs available at the moment.</p>
+                <i class="fas fa-inbox fa-2x opacity-25 mb-2 d-block"></i>
+                No new job requests at the moment.
             </div>
         {% endif %}
     </div>
 </div>
 
 <div class="row">
-    <!-- Active Assignments -->
+    <!-- My Assignments -->
     <div class="col-lg-8 mb-4">
         <div class="card shadow-sm h-100 border-0">
-            <div class="card-header bg-white py-3 border-bottom-0">
-                <h4 class="mb-0 fw-bold text-primary"><i class="fas fa-briefcase me-2"></i>My Assignments</h4>
+            <div class="card-header d-flex justify-content-between align-items-center py-3">
+                <h5 class="mb-0 fw-bold"><i class="fas fa-briefcase text-primary me-2"></i>My Assignments</h5>
+                {% if assignments %}
+                    <span class="badge rounded-pill" style="background:var(--primary-light);color:var(--primary);">{{ assignments|length }}</span>
+                {% endif %}
             </div>
             <div class="card-body p-0">
                 {% if assignments %}
-                    <div class="list-group list-group-flush">
-                        {% for job in assignments %}
-                            <div class="list-group-item p-3 border-bottom">
-                                <div class="row align-items-center">
-                                    <div class="col-md-6">
-                                        <h5 class="mb-1 fw-bold">{{ job.service.name }}</h5>
-                                        <p class="mb-1 text-muted small"><i class="fas fa-user me-1"></i> {{ job.customer.username }}</p>
-                                        <p class="mb-1 text-muted small"><i class="fas fa-phone me-1"></i> 
-                                            {% if job.status == 'confirmed' or job.status == 'completed' %}
-                                                {{ job.customer.phone_number }}
-                                            {% else %}
-                                                <span class="text-secondary fst-italic">Contact details hidden</span>
-                                            {% endif %}
-                                        </p>
-                                        <p class="mb-1 text-muted small"><i class="fas fa-map-marker-alt me-1"></i> {{ job.address }}</p>
-                                        {% if job.latitude and job.longitude %}
-                                            <p class="mb-1 small">
-                                                <a href="https://www.google.com/maps/search/?api=1&query={{ job.latitude }},{{ job.longitude }}" target="_blank" class="text-primary text-decoration-none fw-bold">
-                                                    <i class="fas fa-map-marked-alt me-1"></i> View on Google Maps
-                                                </a>
-                                            </p>
-                                        {% endif %}
-                                        <p class="mb-0 text-muted small"><i class="far fa-clock me-1"></i> {{ job.date }} {{ job.time }}</p>
+                    {% for job in assignments %}
+                        <div class="timeline-item">
+                            <div class="timeline-dot {{ job.status }}"></div>
+                            <div class="row align-items-center">
+                                <div class="col-md-7">
+                                    <h6 class="mb-1 fw-bold">{{ job.service.name }}</h6>
+                                    <div class="text-muted small">
+                                        <i class="fas fa-user me-1"></i>{{ job.customer.username }}
+                                        <span class="mx-1">·</span>
+                                        <i class="far fa-calendar me-1"></i>{{ job.date }} {{ job.time }}
                                     </div>
-                                    <div class="col-md-6 mt-3 mt-md-0 text-md-end">
-                                        <div class="d-flex justify-content-md-end align-items-center gap-2">
-                                            <span class="badge bg-{% if job.status == 'confirmed' %}primary{% elif job.status == 'completed' %}success{% else %}secondary{% endif %} rounded-pill">
-                                                {{ job.status|title }}
-                                            </span>
-                                            
-                                            {% if job.status != 'completed' and job.status != 'cancelled' %}
-                                                <form action="{% url 'update_booking_status' job.id %}" method="post" class="d-inline-flex align-items-center bg-light rounded-pill p-1 border">
-                                                    {% csrf_token %}
-                                                    <select name="status" class="form-select form-select-sm border-0 bg-transparent py-0 ps-2" style="width: auto; box-shadow: none;">
-                                                       <option value="confirmed" {% if job.status == 'confirmed' %}selected{% endif %}>Confirm</option>
-                                                       <option value="completed" {% if job.status == 'completed' %}selected{% endif %}>Complete</option>
-                                                    </select>
-                                                    <button type="submit" class="btn btn-sm btn-dark rounded-circle ms-1" style="width: 24px; height: 24px; padding: 0; line-height: 24px;"><i class="fas fa-check" style="font-size: 10px;"></i></button>
-                                                </form>
-                                                <button type="button" class="btn btn-sm btn-outline-danger rounded-pill ms-2" data-bs-toggle="modal" data-bs-target="#cancellationModal" data-url="{% url 'update_booking_status' job.id %}">
-                                                    <i class="fas fa-times"></i>
+                                    <div class="text-muted small mt-1">
+                                        <i class="fas fa-phone me-1"></i>
+                                        {% if job.status == 'confirmed' or job.status == 'completed' %}
+                                            {{ job.customer.phone_number }}
+                                        {% else %}
+                                            <span class="fst-italic">Visible after confirming</span>
+                                        {% endif %}
+                                    </div>
+                                    <div class="text-muted small mt-1">
+                                        <i class="fas fa-map-marker-alt me-1"></i>{{ job.address|truncatechars:45 }}
+                                    </div>
+                                    {% if job.latitude and job.longitude %}
+                                        <a href="https://www.google.com/maps/search/?api=1&query={{ job.latitude }},{{ job.longitude }}" target="_blank" class="small text-primary text-decoration-none fw-semibold mt-1 d-inline-block">
+                                            <i class="fas fa-map-marked-alt me-1"></i>View on Maps
+                                        </a>
+                                    {% endif %}
+                                </div>
+                                <div class="col-md-5 mt-3 mt-md-0 text-md-end">
+                                    <div class="d-flex justify-content-md-end align-items-center flex-wrap gap-2">
+                                        <span class="badge rounded-pill bg-{% if job.status == 'confirmed' %}primary{% elif job.status == 'completed' %}success{% else %}secondary{% endif %}">
+                                            {{ job.status|title }}
+                                        </span>
+
+                                        {% if job.status != 'completed' and job.status != 'cancelled' %}
+                                            <form action="{% url 'update_booking_status' job.id %}" method="post" class="d-inline-flex align-items-center bg-light rounded-pill border p-1">
+                                                {% csrf_token %}
+                                                <select name="status" class="form-select form-select-sm border-0 bg-transparent py-0 ps-2" style="width:auto;box-shadow:none;">
+                                                    <option value="confirmed" {% if job.status == 'confirmed' %}selected{% endif %}>Confirm</option>
+                                                    <option value="completed" {% if job.status == 'completed' %}selected{% endif %}>Complete</option>
+                                                </select>
+                                                <button type="submit" class="btn btn-sm btn-dark rounded-circle ms-1" style="width:26px;height:26px;padding:0;line-height:26px;">
+                                                    <i class="fas fa-check" style="font-size:10px;"></i>
                                                 </button>
-                                            {% endif %}
-                                        </div>
+                                            </form>
+                                            <button type="button" class="btn btn-sm btn-outline-danger rounded-pill px-2" data-bs-toggle="modal" data-bs-target="#cancellationModal" data-url="{% url 'update_booking_status' job.id %}">
+                                                <i class="fas fa-times me-1"></i>Cancel
+                                            </button>
+                                        {% endif %}
                                     </div>
                                 </div>
                             </div>
-                        {% endfor %}
-                    </div>
+                        </div>
+                    {% endfor %}
                 {% else %}
-                    <div class="p-4 text-center text-muted">
-                        <p class="mb-0">No active assignments.</p>
+                    <div class="p-5 text-center text-muted">
+                        <i class="fas fa-briefcase fa-2x opacity-25 mb-2 d-block"></i>
+                        No active assignments yet.
                     </div>
                 {% endif %}
             </div>
         </div>
     </div>
-    
+
     <!-- Profile Card -->
     <div class="col-lg-4 mb-4">
         <div class="card shadow-sm h-100 border-0">
-            <div class="card-header bg-white py-3 border-bottom-0">
-                <h4 class="mb-0 fw-bold text-dark"><i class="fas fa-id-card me-2"></i>My Profile</h4>
-            </div>
-            <div class="card-body">
-                <div class="d-flex align-items-center mb-3">
-                    <div class="bg-light rounded-circle p-3 me-3 text-primary">
-                        <i class="fas fa-user fa-2x"></i>
+            <div class="card-body p-4">
+                <!-- Avatar + Info -->
+                <div class="d-flex align-items-center gap-3 mb-4">
+                    <div class="avatar-initials" style="width:62px;height:62px;border-radius:16px;font-size:1.6rem;">
+                        {{ user.username|slice:":1"|upper }}
                     </div>
                     <div>
                         <h5 class="mb-0 fw-bold">{{ user.username }}</h5>
                         <small class="text-muted">{{ user.email }}</small>
                     </div>
                 </div>
-                <hr>
-                <div class="mb-3">
-                    <label class="small text-muted fw-bold text-uppercase">Skills</label>
-                    <p class="mb-0">{{ user.provider_profile.skills }}</p>
+
+                <div class="rounded-3 p-3 mb-3" style="background:#f7fafc;">
+                    <div class="mb-3">
+                        <div class="text-muted small fw-bold text-uppercase" style="letter-spacing:.8px;font-size:.7rem;">Skills</div>
+                        <p class="mb-0 fw-semibold mt-1">{{ user.provider_profile.skills|default:"Not specified" }}</p>
+                    </div>
+                    <div>
+                        <div class="text-muted small fw-bold text-uppercase" style="letter-spacing:.8px;font-size:.7rem;">Experience</div>
+                        <p class="mb-0 fw-semibold mt-1">{{ user.provider_profile.experience }} years</p>
+                    </div>
                 </div>
-                <div>
-                    <label class="small text-muted fw-bold text-uppercase">Experience</label>
-                    <p class="mb-3">{{ user.provider_profile.experience }} years</p>
-                </div>
+
                 <div class="d-grid">
-                    <a href="{% url 'provider_profile_update' %}" class="btn btn-outline-primary fw-bold">
+                    <a href="{% url 'provider_profile_update' %}" class="btn btn-outline-primary fw-bold rounded-pill">
                         <i class="fas fa-edit me-2"></i>Edit Profile & Services
                     </a>
                 </div>
@@ -155,49 +189,52 @@
         </div>
     </div>
 </div>
-
 {% endblock %}
 
 {% block modals %}
 <!-- Cancellation Modal -->
 <div class="modal fade" id="cancellationModal" tabindex="-1" aria-labelledby="cancellationModalLabel" aria-hidden="true">
-  <div class="modal-dialog">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title" id="cancellationModalLabel">Cancel Booking</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-      </div>
-      <form id="cancellationForm" method="post">
-        {% csrf_token %}
-        <div class="modal-body">
-            <input type="hidden" name="status" value="cancelled">
-            <div class="mb-3">
-                <label for="cancellationReason" class="form-label">Reason for Cancellation</label>
-                <textarea class="form-control" id="cancellationReason" name="cancellation_reason" rows="3" required placeholder="Please provide a reason for cancelling this booking..."></textarea>
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+            <div class="modal-header py-3" style="background:linear-gradient(135deg,#FC8181,#e53e3e);border:none;">
+                <h5 class="modal-title fw-bold text-white" id="cancellationModalLabel">
+                    <i class="fas fa-times-circle me-2"></i>Cancel Booking
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
+            <form id="cancellationForm" method="post">
+                {% csrf_token %}
+                <div class="modal-body p-4">
+                    <input type="hidden" name="status" value="cancelled">
+                    <p class="text-muted small mb-3">Please provide a reason so the customer is informed.</p>
+                    <div class="mb-3">
+                        <label for="cancellationReason" class="form-label fw-semibold">
+                            <i class="fas fa-comment-alt text-primary me-1"></i>Reason for Cancellation
+                        </label>
+                        <textarea class="form-control" id="cancellationReason" name="cancellation_reason" rows="3" required
+                            placeholder="e.g. Unavailable on this date, emergency, etc."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 pt-0 px-4 pb-4">
+                    <button type="button" class="btn btn-outline-secondary rounded-pill px-4" data-bs-dismiss="modal">Keep Booking</button>
+                    <button type="submit" class="btn btn-danger rounded-pill px-4 fw-bold">Confirm Cancellation</button>
+                </div>
+            </form>
         </div>
-        <div class="modal-footer">
-            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-            <button type="submit" class="btn btn-danger">Confirm Cancellation</button>
-        </div>
-      </form>
     </div>
-  </div>
 </div>
 {% endblock %}
 
 {% block extra_js %}
 <script>
-    var cancellationModal = document.getElementById('cancellationModal')
-    if (cancellationModal) {
-        cancellationModal.addEventListener('show.bs.modal', function (event) {
-            var button = event.relatedTarget
-            var url = button.getAttribute('data-url')
-            var form = document.getElementById('cancellationForm')
-            if (form && url) {
-                form.action = url
-            }
-        })
-    }
+var cancellationModal = document.getElementById('cancellationModal');
+if (cancellationModal) {
+    cancellationModal.addEventListener('show.bs.modal', function(event) {
+        var button = event.relatedTarget;
+        var url = button.getAttribute('data-url');
+        var form = document.getElementById('cancellationForm');
+        if (form && url) form.action = url;
+    });
+}
 </script>
 {% endblock %}

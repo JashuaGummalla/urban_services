@@ -1,41 +1,85 @@
 {% extends 'base.html' %}
 {% block title %}Login - Urban Services{% endblock %}
+
 {% block content %}
-<div class="row justify-content-center align-items-center" style="min-height: 70vh;">
-    <div class="col-md-5">
-        <div class="card shadow-lg border-0">
-            <div class="card-body p-5">
+<div class="auth-wrapper my-4">
+    <div class="card overflow-hidden border-0 shadow-lg" style="max-width:900px;margin:0 auto;width:100%;">
+        <div class="row g-0">
+            <!-- Brand Panel -->
+            <div class="col-md-5 auth-brand-panel">
+                <div class="brand-icon"><i class="fas fa-city"></i></div>
+                <h2>Welcome Back!</h2>
+                <p>Sign in to manage your bookings, track services, and connect with professionals.</p>
+                <ul class="auth-features">
+                    <li><i class="fas fa-check-circle text-white"></i> Track your bookings in real-time</li>
+                    <li><i class="fas fa-check-circle text-white"></i> Rate and review services</li>
+                    <li><i class="fas fa-check-circle text-white"></i> Secure and private account</li>
+                </ul>
+            </div>
+            <!-- Form Panel -->
+            <div class="col-md-7 auth-form-panel">
                 <div class="text-center mb-4">
-                    <i class="fas fa-user-circle fa-4x text-primary mb-3"></i>
-                    <h2 class="fw-bold">Welcome Back</h2>
-                    <p class="text-muted">Login to manage your bookings</p>
+                    <h3 class="fw-bold mb-1">Sign In</h3>
+                    <p class="text-muted small">Enter your credentials to continue</p>
                 </div>
                 <form method="post">
                     {% csrf_token %}
                     {% if form.non_field_errors %}
-                        <div class="alert alert-danger alert-dismissible fade show" role="alert">
-                            {% for error in form.non_field_errors %}
-                                {{ error }}
-                            {% endfor %}
-                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        <div class="alert alert-danger border-0 rounded-3 py-2 small" role="alert">
+                            <i class="fas fa-exclamation-circle me-1"></i>
+                            {% for error in form.non_field_errors %}{{ error }}{% endfor %}
                         </div>
                     {% endif %}
                     {% for field in form %}
                         <div class="mb-3">
                             <label class="form-label">{{ field.label }}</label>
-                            {{ field }}
+                            <div class="input-group input-group-icon">
+                                <span class="input-group-text">
+                                    {% if 'password' in field.html_name %}
+                                        <i class="fas fa-lock"></i>
+                                    {% else %}
+                                        <i class="fas fa-user"></i>
+                                    {% endif %}
+                                </span>
+                                {{ field }}
+                                {% if 'password' in field.html_name %}
+                                    <button type="button" class="input-group-text border-start-0 toggle-pw" onclick="togglePassword(this)" style="cursor:pointer;border-left:none!important;">
+                                        <i class="fas fa-eye text-muted"></i>
+                                    </button>
+                                {% endif %}
+                            </div>
                             {% if field.errors %}
-                                <div class="text-danger small mt-1">{{ field.errors.0 }}</div>
+                                <div class="text-danger small mt-1"><i class="fas fa-info-circle me-1"></i>{{ field.errors.0 }}</div>
                             {% endif %}
                         </div>
                     {% endfor %}
-                    <button type="submit" class="btn btn-primary w-100 py-2 mt-3 fw-bold">Login</button>
+                    <button type="submit" class="btn btn-primary w-100 py-2 mt-2 fw-bold rounded-pill">
+                        <i class="fas fa-sign-in-alt me-2"></i>Login
+                    </button>
                 </form>
                 <div class="text-center mt-4">
-                    <p class="mb-0">Don't have an account? <a href="{% url 'register_customer' %}" class="text-decoration-none fw-bold">Sign up</a></p>
+                    <p class="text-muted small mb-0">Don't have an account?
+                        <a href="{% url 'register_customer' %}" class="text-decoration-none fw-bold text-primary">Sign up</a>
+                    </p>
                 </div>
             </div>
         </div>
     </div>
 </div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function togglePassword(btn) {
+    const input = btn.closest('.input-group').querySelector('input');
+    const icon = btn.querySelector('i');
+    if (input.type === 'password') {
+        input.type = 'text';
+        icon.classList.replace('fa-eye', 'fa-eye-slash');
+    } else {
+        input.type = 'password';
+        icon.classList.replace('fa-eye-slash', 'fa-eye');
+    }
+}
+</script>
 {% endblock %}

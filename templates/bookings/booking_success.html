@@ -1,18 +1,54 @@
 {% extends 'base.html' %}
 {% block title %}Booking Confirmed - Urban Services{% endblock %}
+
 {% block content %}
-<div class="row justify-content-center align-items-center" style="min-height: 60vh;">
-    <div class="col-md-6 text-center">
-        <div class="card shadow-lg border-0 p-5">
+<div class="row justify-content-center align-items-center" style="min-height:65vh;">
+    <div class="col-md-6 col-lg-5 text-center">
+        <div class="card shadow-lg border-0 p-5 position-relative overflow-hidden">
+
+            <!-- Confetti dots (CSS animated) -->
+            <div class="confetti-dot" style="background:#20B2AA;top:10%;left:15%;animation-delay:.1s;"></div>
+            <div class="confetti-dot" style="background:#F6AD55;top:10%;left:80%;animation-delay:.3s;width:10px;height:10px;border-radius:2px;"></div>
+            <div class="confetti-dot" style="background:#FC8181;top:5%;left:50%;animation-delay:.5s;"></div>
+            <div class="confetti-dot" style="background:#667eea;top:20%;left:30%;animation-delay:.2s;width:6px;height:6px;"></div>
+            <div class="confetti-dot" style="background:#38d39f;top:15%;left:65%;animation-delay:.4s;width:10px;height:10px;border-radius:2px;"></div>
+
             <div class="card-body">
-                <div class="text-success mb-4">
-                    <i class="fas fa-check-circle fa-5x"></i>
+                <!-- Animated check -->
+                <div class="success-circle">
+                    <i class="fas fa-check"></i>
                 </div>
-                <h2 class="fw-bold mb-3">Booking Confirmed!</h2>
-                <p class="lead text-muted mb-4">You have successfully booked the service.</p>
+
+                <h2 class="fw-bold mb-2">Booking Confirmed!</h2>
+                <p class="text-muted mb-4">Your booking has been placed successfully. A professional will be assigned shortly.</p>
+
+                <!-- Info strip -->
+                <div class="d-flex justify-content-center gap-4 mb-4">
+                    <div class="text-center">
+                        <div class="step-icon-wrap mx-auto mb-1" style="width:48px;height:48px;border-radius:12px;font-size:1.1rem;">
+                            <i class="fas fa-bell"></i>
+                        </div>
+                        <small class="text-muted fw-semibold" style="font-size:.72rem;">You'll be notified</small>
+                    </div>
+                    <div class="text-center">
+                        <div class="step-icon-wrap mx-auto mb-1" style="width:48px;height:48px;border-radius:12px;font-size:1.1rem;">
+                            <i class="fas fa-user-tie"></i>
+                        </div>
+                        <small class="text-muted fw-semibold" style="font-size:.72rem;">Pro assigned soon</small>
+                    </div>
+                    <div class="text-center">
+                        <div class="step-icon-wrap mx-auto mb-1" style="width:48px;height:48px;border-radius:12px;font-size:1.1rem;">
+                            <i class="fas fa-star"></i>
+                        </div>
+                        <small class="text-muted fw-semibold" style="font-size:.72rem;">Rate after service</small>
+                    </div>
+                </div>
+
                 <div class="d-flex justify-content-center gap-3">
-                    <a href="{% url 'customer_dashboard' %}" class="btn btn-primary px-4 fw-bold">Go to Dashboard</a>
-                    <a href="{% url 'service_list' %}" class="btn btn-outline-secondary px-4">Book Another</a>
+                    <a href="{% url 'customer_dashboard' %}" class="btn btn-primary rounded-pill px-4 fw-bold">
+                        <i class="fas fa-tachometer-alt me-2"></i>Go to Dashboard
+                    </a>
+                    <a href="{% url 'service_list' %}" class="btn btn-outline-secondary rounded-pill px-4">Book Another</a>
                 </div>
             </div>
         </div>

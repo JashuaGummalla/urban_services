@@ -3,31 +3,79 @@
 
 {% block content %}
 <div class="row justify-content-center my-5">
-    <div class="col-md-6">
+    <div class="col-md-6 col-lg-5">
         <div class="card shadow-lg border-0">
-            <div class="card-header bg-warning text-dark py-3">
-                 <h4 class="mb-0 fw-bold"><i class="fas fa-star me-2"></i>Rate Your Experience</h4>
+            <!-- Header -->
+            <div class="card-header py-4 text-center" style="background:linear-gradient(135deg,#F6AD55,#e67e22);border:none;">
+                <i class="fas fa-star fa-2x text-white mb-2"></i>
+                <h4 class="mb-0 fw-bold text-white">Rate Your Experience</h4>
             </div>
-            <div class="card-body p-5">
-                <h5 class="text-center mb-4">How was your experience with <span class="fw-bold text-primary">{{ booking.service.name }}</span>?</h5>
-                
+
+            <div class="card-body p-4 p-md-5">
+                <h5 class="text-center mb-4">
+                    How was <span class="fw-bold text-primary">{{ booking.service.name }}</span>?
+                </h5>
+
                 <form method="post">
                     {% csrf_token %}
+
+                    <!-- Interactive Star Rating -->
                     <div class="mb-4">
-                        <label class="form-label fw-bold">Rating</label>
-                        {{ form.rating }}
+                        <label class="form-label d-block text-center fw-semibold mb-2">Your Rating</label>
+                        <div class="star-rating justify-content-center mb-1" id="starWidget">
+                            <input type="radio" id="star5" name="rating" value="5">
+                            <label for="star5" title="5 stars"><i class="fas fa-star"></i></label>
+                            <input type="radio" id="star4" name="rating" value="4">
+                            <label for="star4" title="4 stars"><i class="fas fa-star"></i></label>
+                            <input type="radio" id="star3" name="rating" value="3" checked>
+                            <label for="star3" title="3 stars"><i class="fas fa-star"></i></label>
+                            <input type="radio" id="star2" name="rating" value="2">
+                            <label for="star2" title="2 stars"><i class="fas fa-star"></i></label>
+                            <input type="radio" id="star1" name="rating" value="1">
+                            <label for="star1" title="1 star"><i class="fas fa-star"></i></label>
+                        </div>
+                        <div class="text-center text-muted small" id="ratingLabel">3 / 5 – Good</div>
                     </div>
+
+                    <!-- Hide original rating field -->
+                    <div class="d-none">{{ form.rating }}</div>
+
+                    <!-- Comment -->
                     <div class="mb-4">
-                        <label class="form-label fw-bold">Comment</label>
+                        <label class="form-label fw-semibold">
+                            <i class="fas fa-comment-alt text-primary me-1"></i>Comment
+                        </label>
                         {{ form.comment }}
                     </div>
-                    <button type="submit" class="btn btn-primary w-100 py-2 fw-bold shadow-sm">Submit Review</button>
+
+                    <button type="submit" class="btn btn-primary w-100 py-2 fw-bold rounded-pill shadow-sm">
+                        <i class="fas fa-paper-plane me-2"></i>Submit Review
+                    </button>
                     <div class="text-center mt-3">
-                         <a href="{% url 'customer_dashboard' %}" class="text-muted text-decoration-none">Cancel</a>
+                        <a href="{% url 'customer_dashboard' %}" class="text-muted text-decoration-none small">
+                            <i class="fas fa-arrow-left me-1"></i>Back to Dashboard
+                        </a>
                     </div>
                 </form>
             </div>
         </div>
     </div>
 </div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const labels = {1:'1 / 5 – Poor',2:'2 / 5 – Fair',3:'3 / 5 – Good',4:'4 / 5 – Very Good',5:'5 / 5 – Excellent'};
+const ratingInputs = document.querySelectorAll('#starWidget input[type=radio]');
+const ratingLabel = document.getElementById('ratingLabel');
+const originalRating = document.getElementById('id_rating');
+
+ratingInputs.forEach(input => {
+    input.addEventListener('change', () => {
+        const val = input.value;
+        if (originalRating) originalRating.value = val;
+        ratingLabel.textContent = labels[val] || '';
+    });
+});
+</script>
 {% endblock %}

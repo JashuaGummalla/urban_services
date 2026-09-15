@@ -1,89 +1,124 @@
 {% extends 'base.html' %}
-
 {% block title %}{{ service.name }} - Urban Services{% endblock %}
 
 {% block content %}
 <div class="row">
+    <!-- Main Content -->
     <div class="col-md-8">
         <div class="card shadow-sm border-0 mb-4 overflow-hidden">
             {% if service.image %}
-                <img src="{{ service.image.url }}" class="w-100" alt="{{ service.name }}" style="max-height: 400px; object-fit: cover;">
+                <img src="{{ service.image.url }}" class="w-100" alt="{{ service.name }}" style="max-height:420px;object-fit:cover;">
             {% else %}
-                <div class="bg-light text-center py-5">
-                    <i class="fas fa-tools fa-5x text-secondary opacity-25"></i>
+                <div class="service-img-placeholder" style="height:220px;font-size:4rem;">
+                    <i class="fas fa-tools"></i>
                 </div>
             {% endif %}
-            
-            <div class="card-body p-4">
-                <div class="d-flex justify-content-between align-items-center mb-3">
-                    <span class="badge bg-secondary rounded-pill px-3">{{ service.category.name }}</span>
-                    <h3 class="text-primary fw-bold mb-0">₹{{ service.price }}</h3>
+
+            <div class="card-body p-4 p-md-5">
+                <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+                    {% if service.category %}
+                        <span class="badge rounded-pill px-3 py-2" style="background:var(--primary-light);color:var(--primary);font-size:.8rem;">
+                            <i class="fas fa-tag me-1"></i>{{ service.category.name }}
+                        </span>
+                    {% endif %}
+                    <span class="price-badge fs-5">₹{{ service.price }}</span>
                 </div>
-                <h1 class="fw-bold mb-3">{{ service.name }}</h1>
-                <p class="lead text-muted">{{ service.description }}</p>
-                
-                <div class="d-flex align-items-center text-muted mb-4">
-                    <i class="far fa-clock me-2"></i> Duration: {{ service.duration }}
+                <h1 class="fw-bold mb-2">{{ service.name }}</h1>
+
+                <div class="d-flex align-items-center text-muted mb-4 small gap-3">
+                    <span><i class="far fa-clock me-1 text-primary"></i>Duration: {{ service.duration }}</span>
                 </div>
 
-                <hr>
-                
-                <h4 class="fw-bold mb-3">Customer Reviews</h4>
+                <p class="lead text-muted" style="line-height:1.8;">{{ service.description }}</p>
+
+                <hr class="my-4">
+
+                <!-- Reviews Section -->
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h4 class="fw-bold mb-0"><i class="fas fa-star text-warning me-2"></i>Customer Reviews</h4>
+                </div>
+
                 {% if service.bookings.all %}
                     <div class="list-group list-group-flush">
                     {% for booking in service.bookings.all %}
                         {% if booking.review %}
-                            <div class="list-group-item ps-0 border-bottom">
-                                <div class="d-flex justify-content-between">
-                                    <div class="d-flex align-items-center">
-                                        <div class="bg-light rounded-circle p-2 me-2 text-center" style="width: 40px; height: 40px;">
-                                            <i class="fas fa-user text-secondary"></i>
+                            <div class="list-group-item ps-0 border-bottom py-3">
+                                <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+                                    <div class="d-flex align-items-center gap-3">
+                                        <div class="avatar-initials" style="border-radius:12px;">
+                                            {{ booking.customer.username|slice:":1"|upper }}
                                         </div>
                                         <div>
                                             <h6 class="mb-0 fw-bold">{{ booking.customer.username }}</h6>
                                             <small class="text-muted">{{ booking.review.created_at|date:"M d, Y" }}</small>
                                         </div>
                                     </div>
-                                    <div class="text-warning">
+                                    <div class="text-warning d-flex gap-1">
                                         {% for i in "12345"|make_list %}
                                             {% if forloop.counter <= booking.review.rating %}
                                                 <i class="fas fa-star"></i>
                                             {% else %}
-                                                <i class="far fa-star"></i>
+                                                <i class="far fa-star" style="color:#e2e8f0;"></i>
                                             {% endif %}
                                         {% endfor %}
                                     </div>
                                 </div>
-                                <p class="mb-1 mt-2 text-dark">{{ booking.review.comment }}</p>
+                                <p class="mb-0 mt-3 text-dark" style="line-height:1.7;">{{ booking.review.comment }}</p>
                             </div>
                         {% endif %}
                     {% endfor %}
                     </div>
                 {% else %}
-                     <div class="alert alert-light text-center text-muted">No reviews yet. Be the first to book!</div>
+                    <div class="text-center py-5">
+                        <div class="service-img-placeholder rounded-3 mx-auto mb-3" style="width:80px;height:80px;font-size:1.6rem;">
+                            <i class="fas fa-star-half-alt"></i>
+                        </div>
+                        <p class="text-muted mb-0">No reviews yet. Be the first to book!</p>
+                    </div>
                 {% endif %}
             </div>
         </div>
     </div>
-    
+
+    <!-- Booking Sidebar -->
     <div class="col-md-4">
-        <div class="card border-0 shadow-lg sticky-top" style="top: 100px;">
+        <div class="card border-0 shadow-lg" style="position:sticky;top:100px;">
+            <!-- Price header -->
+            <div class="card-header py-4 text-center" style="background:linear-gradient(135deg,var(--primary),var(--primary-dark));border:none;">
+                <div class="text-white opacity-75 small fw-semibold mb-1">Starting at</div>
+                <div class="text-white fw-bold" style="font-size:2rem;">₹{{ service.price }}</div>
+            </div>
             <div class="card-body p-4">
-                <h3 class="fw-bold mb-3">Book Service</h3>
-                <p class="text-muted mb-4">Get this service at your doorstep.</p>
-                
+                <h5 class="fw-bold mb-2">Book This Service</h5>
+                <p class="text-muted small mb-4">Get this service at your doorstep, from a verified professional.</p>
+
                 {% if user.is_authenticated %}
                     {% if user.role == 'customer' %}
-                        <a href="{% url 'book_service' service.pk %}" class="btn btn-primary btn-lg w-100 fw-bold shadow-sm">Book Now</a>
+                        <a href="{% url 'book_service' service.pk %}" class="btn btn-primary btn-lg w-100 fw-bold rounded-pill shadow-sm mb-3">
+                            <i class="fas fa-calendar-plus me-2"></i>Book Now
+                        </a>
                     {% else %}
-                        <div class="alert alert-warning border-0 small"><i class="fas fa-exclamation-triangle me-1"></i> Log in as a Customer to book.</div>
+                        <div class="alert border-0 rounded-3 small py-2" style="background:#fff3cd;">
+                            <i class="fas fa-exclamation-triangle text-warning me-1"></i>Log in as a Customer to book.
+                        </div>
                     {% endif %}
                 {% else %}
-                    <a href="{% url 'login' %}?next={{ request.path }}" class="btn btn-primary btn-lg w-100 fw-bold">Login to Book</a>
+                    <a href="{% url 'login' %}?next={{ request.path }}" class="btn btn-primary btn-lg w-100 fw-bold rounded-pill mb-3">
+                        <i class="fas fa-sign-in-alt me-2"></i>Login to Book
+                    </a>
                 {% endif %}
-                
-                <div class="mt-4 small text-muted text-center">
-                    <i class="fas fa-shield-alt me-1"></i> Secure Payment & Verified Pros
+
+                <!-- Trust badges -->
+                <div class="border rounded-3 p-3 mt-2" style="background:#f9fafe;">
+                    <div class="d-flex align-items-center gap-2 mb-2 text-muted small">
+                        <i class="fas fa-shield-alt text-success"></i> Secure & Insured Payment
+                    </div>
+                    <div class="d-flex align-items-center gap-2 mb-2 text-muted small">
+                        <i class="fas fa-user-check text-primary"></i> Background-Verified Pros
+                    </div>
+                    <div class="d-flex align-items-center gap-2 text-muted small">
+                        <i class="fas fa-undo text-warning"></i> Easy Cancellation Policy
+                    </div>
                 </div>
             </div>
         </div>

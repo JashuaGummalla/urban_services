@@ -1,73 +1,146 @@
 {% extends 'base.html' %}
 {% block title %}Customer Dashboard - Urban Services{% endblock %}
+
 {% block content %}
+<!-- Greeting Header -->
 <div class="row align-items-center mb-4">
     <div class="col">
-        <h2 class="fw-bold">Welcome, {{ user.first_name|default:user.username }}!</h2>
-        <p class="text-muted">Manage your bookings and finds new services.</p>
+        <h2 class="fw-bold mb-0" id="greetingText">Welcome, {{ user.first_name|default:user.username }}!</h2>
+        <p class="text-muted mb-0">Here's a summary of your bookings and activities.</p>
+    </div>
+    <div class="col-auto">
+        <a href="{% url 'service_list' %}" class="btn btn-primary rounded-pill px-4">
+            <i class="fas fa-plus me-1"></i> New Booking
+        </a>
+    </div>
+</div>
+
+<!-- Stat Tiles -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+        <div class="stat-tile teal">
+            <div class="stat-tile-icon"><i class="fas fa-calendar-alt"></i></div>
+            <div>
+                <div class="stat-tile-label">Total Bookings</div>
+                <div class="stat-tile-value">{{ bookings|length }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-tile success">
+            <div class="stat-tile-icon"><i class="fas fa-check-circle"></i></div>
+            <div>
+                <div class="stat-tile-label">Completed</div>
+                <div class="stat-tile-value">{{ bookings|dictsort:"status"|length }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-tile orange">
+            <div class="stat-tile-icon"><i class="fas fa-clock"></i></div>
+            <div>
+                <div class="stat-tile-label">Pending</div>
+                <div class="stat-tile-value">{{ bookings|length }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-tile indigo">
+            <div class="stat-tile-icon"><i class="fas fa-star"></i></div>
+            <div>
+                <div class="stat-tile-label">Reviews Given</div>
+                <div class="stat-tile-value">—</div>
+            </div>
+        </div>
     </div>
 </div>
 
 <div class="row">
+    <!-- Bookings Timeline -->
     <div class="col-lg-8 mb-4">
-        <div class="card shadow-sm h-100">
-            <div class="card-header bg-white border-bottom-0 py-3">
-                <h4 class="mb-0 fw-bold text-primary"><i class="fas fa-calendar-alt me-2"></i>My Bookings</h4>
+        <div class="card shadow-sm h-100 border-0">
+            <div class="card-header d-flex justify-content-between align-items-center py-3">
+                <h5 class="mb-0 fw-bold"><i class="fas fa-calendar-alt text-primary me-2"></i>My Bookings</h5>
+                <span class="badge rounded-pill" style="background:var(--primary-light);color:var(--primary);font-size:.8rem;">{{ bookings|length }} Total</span>
             </div>
             <div class="card-body p-0">
                 {% if bookings %}
-                    <div class="list-group list-group-flush">
-                        {% for booking in bookings %}
-                            <div class="list-group-item p-3 border-bottom">
-                                <div class="d-flex justify-content-between align-items-center">
-                                    <div>
-                                        <h5 class="mb-1 fw-bold">{{ booking.service.name }}</h5>
-                                        <div class="text-muted small">
-                                            <i class="far fa-clock me-1"></i> {{ booking.date }} at {{ booking.time }}
+                    {% for booking in bookings %}
+                        <div class="timeline-item">
+                            <div class="timeline-dot {{ booking.status }}"></div>
+                            <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+                                <div>
+                                    <h6 class="mb-1 fw-bold">{{ booking.service.name }}</h6>
+                                    <div class="text-muted small">
+                                        <i class="far fa-calendar me-1"></i>{{ booking.date }}
+                                        <span class="mx-1">·</span>
+                                        <i class="far fa-clock me-1"></i>{{ booking.time }}
+                                    </div>
+                                    {% if booking.status == 'cancelled' and booking.cancellation_reason %}
+                                        <div class="mt-1 small" style="color:var(--danger);">
+                                            <i class="fas fa-info-circle me-1"></i><strong>Reason:</strong> {{ booking.cancellation_reason }}
                                         </div>
-                                    </div>
-                                    <div class="text-end">
-                                        <span class="badge bg-{% if booking.status == 'confirmed' %}primary{% elif booking.status == 'completed' %}success{% elif booking.status == 'pending' %}warning{% else %}secondary{% endif %} rounded-pill mb-2">
-                                            {{ booking.status|title }}
-                                        </span>
-                                        {% if booking.status == 'cancelled' and booking.cancellation_reason %}
-                                            <div class="alert alert-danger py-1 px-2 mt-1 mb-0 small text-start">
-                                                <i class="fas fa-info-circle me-1"></i> <strong>Reason:</strong> {{ booking.cancellation_reason }}
-                                            </div>
-                                        {% endif %}
-                                        {% if booking.status == 'completed' %}
-                                            <div class="mt-1">
-                                                {% if not booking.review %}
-                                                    <a href="{% url 'add_review' booking.id %}" class="btn btn-sm btn-outline-success rounded-pill">Rate Service</a>
-                                                {% else %}
-                                                    <span class="badge bg-warning text-dark"><i class="fas fa-star me-1"></i>{{ booking.review.rating }}</span>
-                                                {% endif %}
-                                            </div>
-                                        {% endif %}
-                                    </div>
+                                    {% endif %}
+                                </div>
+                                <div class="text-end">
+                                    <span class="badge rounded-pill bg-{% if booking.status == 'confirmed' %}primary{% elif booking.status == 'completed' %}success{% elif booking.status == 'pending' %}warning text-dark{% else %}secondary{% endif %}">
+                                        {{ booking.status|title }}
+                                    </span>
+                                    {% if booking.status == 'completed' %}
+                                        <div class="mt-1">
+                                            {% if not booking.review %}
+                                                <a href="{% url 'add_review' booking.id %}" class="btn btn-sm rounded-pill" style="background:var(--warning);color:#fff;font-size:.75rem;">
+                                                    <i class="fas fa-star me-1"></i>Rate Service
+                                                </a>
+                                            {% else %}
+                                                <span class="badge rounded-pill" style="background:#fff3cd;color:#b7791f;">
+                                                    <i class="fas fa-star me-1"></i>{{ booking.review.rating }}/5
+                                                </span>
+                                            {% endif %}
+                                        </div>
+                                    {% endif %}
                                 </div>
                             </div>
-                        {% endfor %}
-                    </div>
+                        </div>
+                    {% endfor %}
                 {% else %}
-                    <div class="p-4 text-center text-muted">
-                        <i class="far fa-calendar-times fa-4x mb-3 opacity-25"></i>
-                        <p>You have no active bookings.</p>
-                        <a href="{% url 'service_list' %}" class="btn btn-primary mt-2">Book a Service</a>
+                    <div class="p-5 text-center">
+                        <div class="service-img-placeholder rounded-3 mx-auto mb-3" style="width:90px;height:90px;font-size:1.8rem;">
+                            <i class="fas fa-calendar-times"></i>
+                        </div>
+                        <h6 class="fw-bold text-muted mb-2">No Bookings Yet</h6>
+                        <p class="text-muted small mb-3">You haven't booked any services yet.</p>
+                        <a href="{% url 'service_list' %}" class="btn btn-primary rounded-pill px-4">Browse Services</a>
                     </div>
                 {% endif %}
             </div>
         </div>
     </div>
+
+    <!-- Quick Actions Sidebar -->
     <div class="col-lg-4 mb-4">
-        <div class="card shadow-sm bg-primary text-white h-100 border-0">
-            <div class="card-body p-4 text-center d-flex flex-column justify-content-center">
-                <i class="fas fa-search-location fa-4x mb-3 opacity-50"></i>
-                <h3 class="fw-bold">Need Help?</h3>
-                <p class="opacity-75 mb-4">Browse our wide range of professional services.</p>
-                <a href="{% url 'service_list' %}" class="btn btn-light btn-lg text-primary fw-bold">Browse Services</a>
+        <div class="card border-0 h-100" style="background:linear-gradient(135deg,var(--primary),var(--primary-dark));">
+            <div class="card-body p-4 text-center d-flex flex-column justify-content-center text-white">
+                <div class="step-icon-wrap mx-auto mb-3" style="background:rgba(255,255,255,.2);color:#fff;width:70px;height:70px;font-size:2rem;">
+                    <i class="fas fa-concierge-bell"></i>
+                </div>
+                <h4 class="fw-bold mb-2">Need a Service?</h4>
+                <p class="opacity-75 mb-4 small">Browse our wide range of professional home services. Trusted, fast, and affordable.</p>
+                <a href="{% url 'service_list' %}" class="btn btn-light btn-lg text-primary fw-bold rounded-pill">
+                    <i class="fas fa-search me-2"></i>Browse Services
+                </a>
             </div>
         </div>
     </div>
 </div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Time-aware greeting
+const hour = new Date().getHours();
+const name = "{{ user.first_name|default:user.username|escapejs }}";
+const greet = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+document.getElementById('greetingText').textContent = `${greet}, ${name}! 👋`;
+</script>
 {% endblock %}
